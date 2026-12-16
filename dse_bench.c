@@ -1,3 +1,9 @@
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 /*
  * dse-lgpd-zeroize-c17 — Reference Artifact for ZND-16
  * Dead-Store Elimination (DSE) in Optimizing C17 Compilers vs. Deterministic RAM Erasure

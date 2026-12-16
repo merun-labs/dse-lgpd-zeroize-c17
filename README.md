@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Standard: ISO C17](https://img.shields.io/badge/Standard-ISO%20C17-00599C.svg)]()
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0009--8291--4263-A6CE39.svg)](https://orcid.org/0009-0009-8291-4263)
+[![Bitcoin Prior Art](https://img.shields.io/badge/Bitcoin%20Block-%23980431-F7931A.svg)](proof/registrarobra/README.md)
 
 **Reproducible artifact for ZND-16:** *"Dead-Store Elimination in Optimizing C17 Compilers and Deterministic RAM Erasure Under Data Protection Law (LGPD)"* (R. Morbeck, Merun Labs, Brasília, DF, Brazil).
 
@@ -38,8 +39,8 @@ build_msvc.bat
 
 ## Companion Papers & Provenance
 
-- **Bilingual Preprints (`CC BY 4.0`):** `paper/ZND-16_Dead_Store_Elimination_LGPD_C17_EN.pdf` (`EN`) · `paper/ZND-16_Dead_Store_Elimination_LGPD_C17_PT-BR.pdf` (`PT-BR`) *(attached upon Zenodo release after Bitcoin prior-art confirmation)*.
-- **Prior-Art Anchoring:** Independent Bitcoin blockchain timestamping via RegistrarObra (`proof/registrarobra/`, added upon block confirmation prior to public release).
+- **Bilingual Preprints (`CC BY 4.0`):** [`paper/ZND-16_Dead_Store_Elimination_LGPD_C17_EN.pdf`](paper/ZND-16_Dead_Store_Elimination_LGPD_C17_EN.pdf) (`EN`) · [`paper/ZND-16_Dead_Store_Elimination_LGPD_C17_PT-BR.pdf`](paper/ZND-16_Dead_Store_Elimination_LGPD_C17_PT-BR.pdf) (`PT-BR`).
+- **Prior-Art Anchoring (Bitcoin Block `#980431`):** Independent Bitcoin mainnet timestamping via RegistrarObra in [`proof/registrarobra/`](proof/registrarobra/README.md) (`TX 649e5a3540511b4a08b392751b2f48c07128f000c3e2c7defbe2efbcd43c861f` — 8-language certificates + `.ots` OpenTimestamps proofs).
 
 ## Methodology Note
 
