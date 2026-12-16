@@ -5,6 +5,7 @@ version: "1.0.0"
 date-released: "2026-12-16"
 license: MIT
 repository-code: "https://github.com/merun-labs/dse-lgpd-zeroize-c17"
+doi: "10.5281/zenodo.25305931"
 authors:
   - family-names: "Morbeck"
     given-names: "R."
