@@ -1,0 +1,25 @@
+{
+  "title": "dse-lgpd-zeroize-c17: Dead-Store Elimination & Deterministic RAM Scrubbing Artifact (ZND-16)",
+  "description": "Reproducible ISO C17 artifact accompanying ZND-16 ('Dead-Store Elimination in Optimizing C17 Compilers and Deterministic RAM Erasure Under Data Protection Law (LGPD)'). Demonstrates silent compiler elision of naive memset(secret, 0, 64) under MSVC 18 x64 /O2 (0 erasure stores emitted, 49/96 residual stack bytes), compares byte-wise volatile, 64-bit word-wise volatile (+4.49 ns overhead, +3.1%), and OS SecureZeroMemory/explicit_bzero across 64 B to 64 KiB, exposing a Class C crossover near 512 B.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Morbeck, R.",
+      "affiliation": "Merun Labs, Brasília, DF, Brazil",
+      "orcid": "0009-0009-8291-4263"
+    }
+  ],
+  "keywords": [
+    "dead-store elimination",
+    "ISO C17",
+    "memory scrubbing",
+    "LGPD",
+    "SecureZeroMemory",
+    "volatile barrier",
+    "static binary analysis",
+    "reproducibility"
+  ],
+  "language": "eng"
+}
