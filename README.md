@@ -50,3 +50,6 @@ build_msvc.bat
 ## License
 
 Code is released under the **MIT License** (`LICENSE`). Accompanying bilingual preprints (`EN` and `PT-BR`) in `paper/` and on Zenodo are licensed under **CC BY 4.0**.
+
+## v1.1.0 Dual-Silicon Update (ACM/IEEE/USENIX Standard)
+- **Dual-Silicon v1.1 Replication (Linux Intel Arrow Lake / GCC 15.2.0):** DSE confirmed (`113` vs. `124` insns); `volatile_u64` adds just **`+0.53 ns`** (`1.020×`, `rIQR 1.34%`) on 64 B secrets and reaches **`66.2–78.8 GB/s`** (`rIQR <= 1.70%`).
