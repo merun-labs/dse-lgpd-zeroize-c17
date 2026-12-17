@@ -33,6 +33,8 @@ This directory contains independent prior-art proofs anchored in the **Bitcoin m
 ### 2. Verify Independently via OpenTimestamps (`ots`)
 ```bash
 # Requires opentimestamps-client (`pip install opentimestamps-client`)
-ots verify proof/registrarobra/ots/prova-blockchain-arquivo-B89B12F9.ots -f paper/ZND-16_Dead_Store_Elimination_LGPD_C17_EN.pdf
-ots verify proof/registrarobra/ots/prova-blockchain-arquivo-4175C823.ots -f paper/ZND-16_Dead_Store_Elimination_LGPD_C17_PT-BR.pdf
+ots verify proof/registrarobra/ots/prova-blockchain-arquivo-B89B12F9.ots -f /tmp/v10_anchored.pdf  # extract v1.0 via: git show 88d707d:paper/ZND-16_Dead_Store_Elimination_LGPD_C17_EN.pdf
+ots verify proof/registrarobra/ots/prova-blockchain-arquivo-4175C823.ots -f /tmp/v10_anchored.pdf  # extract v1.0 via: git show 88d707d:paper/ZND-16_Dead_Store_Elimination_LGPD_C17_PT-BR.pdf
 ```
+
+> **Version Provenance Note (`v1.0` Anchor vs. `v1.2` PDFs):** The SHA-256 digests and OpenTimestamps (`.ots`) proofs in this directory anchor the **initial `v1.0` release** prior to subsequent `v1.1`/`v1.2` academic revisions. To verify the `.ots` proofs against the exact anchored `v1.0` bytes, extract the `v1.0` file via `git show 88d707d:paper/<file>.pdf > /tmp/v10.pdf` (when present in repository history) or use the original `v1.0` Zenodo archival zip rather than passing the revised `v1.2` PDF in `paper/`.

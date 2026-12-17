@@ -4,8 +4,9 @@
 #ifndef _POSIX_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #endif
+#define __STDC_WANT_LIB_EXT1__ 1
 /*
- * dse-lgpd-zeroize-c17 — Reference Artifact for ZND-16
+ * dse-lgpd-zeroize-c17 — Reference Artifact for ZND-16 (v1.2.0)
  * Dead-Store Elimination (DSE) in Optimizing C17 Compilers vs. Deterministic RAM Erasure
  * Author: R. Morbeck (Merun Labs, Brasilia, DF, Brazil) | ORCID: 0009-0009-8291-4263
  * License: MIT
@@ -15,6 +16,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(_WIN32) && (defined(__GLIBC__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__))
+#include <strings.h>
+#endif
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -59,15 +63,22 @@ static inline void secure_zero_volatile_u64(void *ptr, size_t len) {
     }
 }
 
-/* Portable OS-backed erasure wrapper */
+/* Portable OS-backed erasure wrapper (SecureZeroMemory / explicit_bzero / memset_s / volatile fallback) */
 static inline void secure_zero_os(void *ptr, size_t len) {
 #ifdef _WIN32
     SecureZeroMemory(ptr, len);
+#elif defined(__GLIBC__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
+    explicit_bzero(ptr, len);
 #elif defined(__STDC_LIB_EXT1__)
     memset_s(ptr, len, 0, len);
 #else
     secure_zero_volatile(ptr, len);
 #endif
+}
+
+/* Guaranteed non-zero secret byte pattern (range 0x21..0xFC, never 0x00 -> zero false hits on zeroed RAM) */
+static inline uint8_t secret_byte(uint32_t seed, size_t i) {
+    return (uint8_t)(0x21u + (((seed + (uint32_t)i * 37u) ^ 0xA5u) % 0xDCu));
 }
 
 /* Simple deterministic mixing workload representing PII/key digest on stack */
@@ -84,63 +95,72 @@ static inline uint32_t mix_secret_buffer(const uint8_t *buf, size_t n, uint32_t 
 NOINLINE uint32_t erase_naive_memset_64(uint32_t seed) {
     uint8_t secret[64];
     for (size_t i = 0; i < sizeof(secret); i++) {
-        secret[i] = (uint8_t)((seed + (uint32_t)i * 37u) ^ 0xA5u);
+        secret[i] = secret_byte(seed, i);
     }
     uint32_t out = mix_secret_buffer(secret, sizeof(secret), seed);
     memset(secret, 0, sizeof(secret)); /* DEAD STORE: compiler may elide completely */
     return out;
 }
 
-/* Case 2: Byte-wise volatile barrier -> immune to DSE under ISO C17 5.1.2.3 */
+/* Case 2: Byte-wise volatile barrier */
 NOINLINE uint32_t erase_volatile_u8_64(uint32_t seed) {
     uint8_t secret[64];
     for (size_t i = 0; i < sizeof(secret); i++) {
-        secret[i] = (uint8_t)((seed + (uint32_t)i * 37u) ^ 0xA5u);
+        secret[i] = secret_byte(seed, i);
     }
     uint32_t out = mix_secret_buffer(secret, sizeof(secret), seed);
     secure_zero_volatile(secret, sizeof(secret));
     return out;
 }
 
-/* Case 3: Word-wise 64-bit volatile barrier -> immune to DSE, 8x fewer stores */
+/* Case 3: Word-wise 64-bit volatile barrier (8x fewer stores) */
 NOINLINE uint32_t erase_volatile_u64_64(uint32_t seed) {
     uint64_t secret_aligned[8];
     uint8_t *secret = (uint8_t *)secret_aligned;
     for (size_t i = 0; i < 64u; i++) {
-        secret[i] = (uint8_t)((seed + (uint32_t)i * 37u) ^ 0xA5u);
+        secret[i] = secret_byte(seed, i);
     }
     uint32_t out = mix_secret_buffer(secret, 64u, seed);
     secure_zero_volatile_u64(secret_aligned, sizeof(secret_aligned));
     return out;
 }
 
-/* Case 4: OS primitive (SecureZeroMemory / memset_s) */
+/* Case 4: OS primitive (SecureZeroMemory on Windows / explicit_bzero on Linux/BSD) */
 NOINLINE uint32_t erase_os_primitive_64(uint32_t seed) {
     uint8_t secret[64];
     for (size_t i = 0; i < sizeof(secret); i++) {
-        secret[i] = (uint8_t)((seed + (uint32_t)i * 37u) ^ 0xA5u);
+        secret[i] = secret_byte(seed, i);
     }
     uint32_t out = mix_secret_buffer(secret, sizeof(secret), seed);
     secure_zero_os(secret, sizeof(secret));
     return out;
 }
 
-/* Stack residual forensic probe (reads uninitialized stack frame right after call) */
+/* Heuristic stack residual probe (reads previous frame area via volatile pointer without zero-byte false hits) */
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wuninitialized"
+#endif
 NOINLINE uint32_t probe_stack_residue(uint32_t expected_seed, size_t *nonzero_bytes) {
     volatile uint8_t probe[96];
+    const volatile uint8_t *vp = probe;
     size_t matches = 0;
     size_t nz = 0;
     for (size_t i = 0; i < sizeof(probe); i++) {
-        uint8_t b = probe[i];
-        if (b != 0u) nz++;
-        for (size_t k = 0; k < 64u; k++) {
-            uint8_t secret_k = (uint8_t)((expected_seed + (uint32_t)k * 37u) ^ 0xA5u);
-            if (b == secret_k) { matches++; break; }
+        uint8_t b = vp[i];
+        if (b != 0u) {
+            nz++;
+            for (size_t k = 0; k < 64u; k++) {
+                if (b == secret_byte(expected_seed, k)) { matches++; break; }
+            }
         }
     }
     *nonzero_bytes = nz;
     return (uint32_t)matches;
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 static int cmp_dbl(const void *a, const void *b) {
     double da = *(const double *)a, db = *(const double *)b;
@@ -197,15 +217,15 @@ static void abba_compare(const char *label, fn_t base, fn_t cand, int rounds, in
            label, sb.median, sc.median, sr.median, sc.median - sb.median, sr.riqr_pct);
 }
 
-/* Throughput benchmark for larger buffers (64 B .. 64 KiB) */
+/* Throughput benchmark for buffers (64 B .. 64 KiB, including 512 B & 768 B crossover points) */
 static void bench_buffer_sizes(uint32_t *sink) {
-    const size_t sizes[] = {64, 256, 1024, 4096, 16384, 65536};
+    const size_t sizes[] = {64, 256, 512, 768, 1024, 4096, 16384, 65536};
     uint8_t *buf = (uint8_t *)calloc(65536, 1);
     if (!buf) return;
-    printf("\n=== Buffer Erasure Scaling (ABBA r=15: volatile_u8 vs volatile_u64 vs OS) ===\n");
+    printf("\n=== Buffer Erasure Scaling (Symmetric ABBA r=15: volatile_u8 vs volatile_u64 vs OS) ===\n");
     for (size_t si = 0; si < sizeof(sizes) / sizeof(sizes[0]); si++) {
         size_t sz = sizes[si];
-        int iters = (sz <= 256) ? 200000 : (sz <= 4096 ? 40000 : 4000);
+        int iters = (sz <= 512) ? 200000 : (sz <= 4096 ? 40000 : 4000);
         double u8_ns[15], u64_ns[15], os_ns[15], spd_u64[15];
         for (int r = 0; r < 15; r++) {
             double t0 = now_ns();
@@ -221,6 +241,10 @@ static void bench_buffer_sizes(uint32_t *sink) {
             double c1 = (now_ns() - t0) / (double)iters;
 
             t0 = now_ns();
+            for (int i = 0; i < iters; i++) { buf[0] = (uint8_t)i; secure_zero_os(buf, sz); }
+            double c2 = (now_ns() - t0) / (double)iters;
+
+            t0 = now_ns();
             for (int i = 0; i < iters; i++) { buf[0] = (uint8_t)i; secure_zero_volatile_u64(buf, sz); }
             double b2 = (now_ns() - t0) / (double)iters;
 
@@ -230,7 +254,7 @@ static void bench_buffer_sizes(uint32_t *sink) {
 
             u8_ns[r] = 0.5 * (a1 + a2);
             u64_ns[r] = 0.5 * (b1 + b2);
-            os_ns[r] = c1;
+            os_ns[r] = 0.5 * (c1 + c2);
             spd_u64[r] = u8_ns[r] / u64_ns[r];
             *sink ^= buf[sz - 1];
         }

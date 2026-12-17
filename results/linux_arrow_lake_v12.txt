@@ -1,0 +1,19 @@
+PARITY_OK: hash=0x7cbaecc5 (all 4 erasure strategies bit-identical)
+STACK_PROBE: naive_memset(nz=14,hits=2) | vol_u8(nz=14,hits=2) | vol_u64(nz=14,hits=2) | os_prim(nz=11,hits=2)
+
+=== 64-Byte Secret Lifecycle Overhead (ABBA r=15, iters=300000) ===
+vol_u8  vs naive_memset      | base= 58.69 ns | cand= 65.52 ns | ratio=1.105x | delta= +6.83 ns | rIQR=2.18%
+vol_u64 vs naive_memset      | base= 57.71 ns | cand= 58.25 ns | ratio=1.011x | delta= +0.55 ns | rIQR=1.69%
+os_prim vs naive_memset      | base= 57.87 ns | cand= 58.58 ns | ratio=1.016x | delta= +0.71 ns | rIQR=2.02%
+
+=== Buffer Erasure Scaling (Symmetric ABBA r=15: volatile_u8 vs volatile_u64 vs OS) ===
+size=   64 B | vol_u8=   15.46 ns | vol_u64=   0.97 ns (16.00x, rIQR=0.31%) | OS=   0.97 ns | BW_u64=66.16 GB/s
+size=  256 B | vol_u8=   34.73 ns | vol_u64=   6.97 ns (4.97x, rIQR=3.12%) | OS=   1.58 ns | BW_u64=36.71 GB/s
+size=  512 B | vol_u8=   67.79 ns | vol_u64=  18.64 ns (3.64x, rIQR=1.99%) | OS=   2.68 ns | BW_u64=27.47 GB/s
+size=  768 B | vol_u8=   85.03 ns | vol_u64=  19.85 ns (4.31x, rIQR=1.03%) | OS=   3.16 ns | BW_u64=38.69 GB/s
+size= 1024 B | vol_u8=  110.28 ns | vol_u64=  23.22 ns (4.73x, rIQR=1.40%) | OS=   3.93 ns | BW_u64=44.09 GB/s
+size= 4096 B | vol_u8=  411.59 ns | vol_u64=  61.58 ns (6.61x, rIQR=2.35%) | OS=  16.25 ns | BW_u64=66.51 GB/s
+size=16384 B | vol_u8= 1654.18 ns | vol_u64= 225.35 ns (7.34x, rIQR=1.02%) | OS=  55.51 ns | BW_u64=72.70 GB/s
+size=65536 B | vol_u8= 7767.89 ns | vol_u64=1286.44 ns (6.02x, rIQR=1.24%) | OS= 598.20 ns | BW_u64=50.94 GB/s
+
+SINK=0x00000000

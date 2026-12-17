@@ -51,5 +51,5 @@ build_msvc.bat
 
 Code is released under the **MIT License** (`LICENSE`). Accompanying bilingual preprints (`EN` and `PT-BR`) in `paper/` and on Zenodo are licensed under **CC BY 4.0**.
 
-## v1.2.0 Dual-Silicon Update (ACM/IEEE/USENIX Standard)
-- **Dual-Silicon v1.1 Replication (Linux Intel Arrow Lake / GCC 15.2.0):** DSE confirmed (`113` vs. `124` insns); `volatile_u64` adds just **`+0.53 ns`** (`1.020×`, `rIQR 1.34%`) on 64 B secrets and reaches **`66.2–78.8 GB/s`** (`rIQR <= 1.70%`).
+## v1.2.0 Dual-Silicon Update (ACM/USENIX AE Guidelines)
+- **Bare-Metal Linux v1.2 (`Intel Arrow Lake / GCC 15.2.0`, [`results/linux_arrow_lake_v12.txt`](results/linux_arrow_lake_v12.txt)):** Uses real glibc `explicit_bzero`, non-zero secret bytes (`0x21..0xFC`, parity `0x7cbaecc5`), and explicit `512 B` and `768 B` crossover points. 64 B lifecycle overhead: `vol_u64 = 1.011x (+0.55 ns, rIQR 1.69%)`, `explicit_bzero = 1.016x (+0.71 ns, rIQR 2.02%)`. Across `64 B–64 KiB` (`rIQR <= 3.12%`), `volatile_u64` ties `explicit_bzero` at `64 B` (`0.97 ns` vs. `0.97 ns`), while `explicit_bzero` leads from `256 B` (`1.58 ns` vs. `6.97 ns`) and reaches **`295.2 GB/s`** at `16 KiB` (`55.51 ns`).
