@@ -1,7 +1,7 @@
 # dse-lgpd-zeroize-c17
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25305931.svg)](https://doi.org/10.5281/zenodo.25305931)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25305930.svg)](https://doi.org/10.5281/zenodo.25305930)
 [![Standard: ISO C17](https://img.shields.io/badge/Standard-ISO%20C17-00599C.svg)]()
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0009--8291--4263-A6CE39.svg)](https://orcid.org/0009-0009-8291-4263)
 [![Bitcoin Prior Art](https://img.shields.io/badge/Bitcoin%20Block-%23980431-F7931A.svg)](proof/registrarobra/README.md)
@@ -27,7 +27,7 @@ make test
 build_msvc.bat
 ```
 
-## Reference Results (`MSVC 18 x64 /O2`, `r = 15` ABBA, Parity `0x87df51bd`)
+## Reference Results (`MSVC 19.50 x64 /O2`, `r = 15` ABBA, Parity `0x87df51bd`)
 
 | Buffer Size | `volatile_u8` (ns) | `volatile_u64` (ns) | `OS rep stosb` (ns) | Winner |
 | :--- | :---: | :---: | :---: | :--- |
@@ -51,5 +51,5 @@ build_msvc.bat
 
 Code is released under the **MIT License** (`LICENSE`). Accompanying bilingual preprints (`EN` and `PT-BR`) in `paper/` and on Zenodo are licensed under **CC BY 4.0**.
 
-## v1.1.0 Dual-Silicon Update (ACM/IEEE/USENIX Standard)
+## v1.2.0 Dual-Silicon Update (ACM/IEEE/USENIX Standard)
 - **Dual-Silicon v1.1 Replication (Linux Intel Arrow Lake / GCC 15.2.0):** DSE confirmed (`113` vs. `124` insns); `volatile_u64` adds just **`+0.53 ns`** (`1.020×`, `rIQR 1.34%`) on 64 B secrets and reaches **`66.2–78.8 GB/s`** (`rIQR <= 1.70%`).
